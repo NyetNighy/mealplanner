@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meal Planner</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#2d6a4f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+</head>
+<body>
+
+<div id="dbg-bar" style="display:none;position:fixed;top:0;left:0;right:0;background:#ff0;padding:8px 16px;font-size:14px;z-index:9999;font-family:monospace">dbg</div>
+<header>
+  <div class="header-row">
+    <h1>🌀 Meal Planner</h1>
+    <button class="btn-gear" onclick="openSettings()" title="Household settings">⚙️</button>
+  </div>
+  <nav>
+    <button class="active" onclick="showTab('planner')">Week Planner</button>
+    <button onclick="showTab('recipes')">Recipes</button>
+    <button onclick="showTab('shopping')">Shopping List</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ══ WEEK PLANNER ══════════════════════════════════════════════════ -->
+  <section id="planner-tab" class="tab-content active">
+
+    <div class="week-nav">
+      <button onclick="prevWeek()">&#8592; Prev</button>
+      <h2 id="week-label">Week of ...</h2>
+      <button onclick="nextWeek()">Next &#8594;</button>
+    </div>
+
+    <div class="ori-row">
+      <button class="btn-ori" onclick="askOri()">🌀 Ask Ori for suggestions</button>
+      <span id="ori-status" class="ori-status"></span>
+      <span id="hh-badge" class="hh-badge"></span>
+    </div>
+
+    <div class="week-grid" id="week-grid"></div>
+
+    <!-- Settings modal -->
+    <div class="modal" id="settings-modal" style="display:none">
+      <div class="modal-content">
+        <span class="close" onclick="closeSettings()">&times;</span>
+        <h3>⚙️ Household Settings</h3>
+        <label>Number of people</label>
+        <input type="number" id="hh-size-input" min="1" max="12" value="4">
+        <button onclick="saveSettings()">Save</button>
+      </div>
+    </div>
+
+    <!-- Meal picker modal -->
+    <div class="modal" id="meal-modal" style="display:none">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h3 id="modal-day-label">Add meal</h3>
+        <label>Meal type</label>
+        <select id="meal-type-select">
+          <option value="breakfast">🌅 Breakfast</option>
+          <option value="lunch">☀️ Lunch</option>
+          <option value="dinner">🌙 Dinner</option>
+        </select>
+        <label>Choose a meal</label>
+        <div id="meal-picker-list" class="meal-picker-list"></div>
+        <button onclick="confirmMeal()">Add to plan</button>
+      </div>
+    </div>
+
+    <!-- Ori suggestions modal -->
+    <div class="modal" id="ori-modal" style="display:none">
+      <div class="modal-content">
+        <span class="close" onclick="closeOriModal()">&times;</span>
+        <h3>🌀 Ori's Suggestions</h3>
+        <p style="font-size:0.85rem;color:#666;margin-bottom:12px">Select meals to add to your plan:</p>
+        <div id="ori-suggestions-list" class="meal-picker-list" style="max-height:360px"></div>
+        <button onclick="applyOriSuggestions()">Add selected to plan</button>
+      </div>
+    </div>
+
+    <!-- Meal detail modal -->
+    <div class="modal" id="detail-modal" style="display:none">
+      <div class="modal-content" style="max-width:520px; max-height:90vh; overflow-y:auto">
+        <span class="close" onclick="closeDetailModal()">&times;</span>
+        <h3 id="detail-meal-name">Meal name</h3>
+        <div id="detail-description" style="color:#666;font-size:0.9rem;margin:6px 0 10px;font-style:italic;display:none"></div>
+        <div id="detail-tags" class="tag-row" style="margin-bottom:10px"></div>
+
+        <div id="detail-loading" style="display:none;text-align:center;padding:20px;color:#888">🌀 Ori is generating the recipe...</div>
+
+        <!-- Ingredients -->
+        <div id="detail-portion-section" style="margin-bottom:16px">
+          <h4 style="margin:0 0 6px;font-size:0.9rem;color:#555">Ingredients (per person)</h4>
+          <div id="detail-portion" class="portion-list"></div>
+        </div>
+
+        <!-- Steps -->
+        <div id="detail-steps-section" style="margin-bottom:16px">
+          <h4 style="margin:0 0 8px;font-size:0.9rem;color:#555">Steps</h4>
+          <div id="detail-steps" style="display:none"></div>
+          <div id="detail-steps-empty" style="color:#aaa;font-size:0.85rem">No steps yet — click "Ask Ori" below to generate.</div>
+          <button id="btn-ori-recipe" onclick="generateRecipeSteps()" style="margin-top:8px;padding:8px 14px;background:#2d6a4f;color:white;border:none;border-radius:8px;cursor:pointer;font-size:0.85rem">🌀 Ask Ori</button>
+        </div>
+
+        <!-- Tools -->
+        <div id="detail-tools-section" style="margin-bottom:16px">
+          <h4 style="margin:0 0 8px;font-size:0.9rem;color:#555">Tools needed</h4>
+          <div id="detail-tools" style="display:none"></div>
+          <div id="detail-tools-empty" style="color:#aaa;font-size:0.85rem">—</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══ RECIPES ═══════════════════════════════════════════════════════ -->
+  <section id="recipes-tab" class="tab-content" style="display:none">
+    <div class="tab-header">
+      <h2>My Meals</h2>
+      <div class="filter-row">
+        <select id="recipe-filter-type" onchange="filterRecipes()">
+          <option value="all">All meals</option>
+          <option value="breakfast">🌅 Breakfast</option>
+          <option value="lunch">☀️ Lunch</option>
+          <option value="dinner">🌙 Dinner</option>
+        </select>
+        <select id="recipe-filter-tag" onchange="filterRecipes()">
+          <option value="all">All tags</option>
+          <option value="budget">Budget</option>
+          <option value="protein">Protein</option>
+          <option value="vegetarian">Vegetarian</option>
+          <option value="quick">Quick</option>
+          <option value="family">Family</option>
+          <option value="weekend">Weekend</option>
+          <option value="healthy">Healthy</option>
+          <option value="treat">Treat</option>
+        </select>
+      </div>
+      <button class="btn-secondary" onclick="showAddMealForm()">+ Add custom meal</button>
+    </div>
+    <div id="recipe-grid" class="recipe-grid"></div>
+
+    <div id="add-meal-form" style="display:none; margin-top:16px; background:white; border-radius:12px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+      <h3>Add a custom meal</h3>
+      <select id="new-meal-type" class="form-select">
+        <option value="breakfast">🌅 Breakfast</option>
+        <option value="lunch">☀️ Lunch</option>
+        <option value="dinner">🌙 Dinner</option>
+      </select>
+      <input type="text" id="new-meal-name" class="form-input" placeholder="Meal name, e.g. Chicken pasta">
+      <input type="text" id="new-meal-tags" class="form-input" placeholder="Tags (comma-separated): budget, protein, ...">
+      <div class="portion-inputs" id="portion-inputs">
+        <p style="font-size:0.8rem;color:#888;margin-bottom:6px">Portion sizes (optional) — add each ingredient:</p>
+        <div id="portion-rows"></div>
+        <button type="button" class="btn-ghost" onclick="addPortionRow()" style="margin-top:6px">+ Add ingredient</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button onclick="addMeal()" style="flex:1;padding:12px;background:#2d6a4f;color:white;border:none;border-radius:10px;cursor:pointer;font-size:1rem">Save meal</button>
+        <button onclick="hideAddMealForm()" style="padding:12px;background:transparent;color:#666;border:1.5px solid #ddd;border-radius:10px;cursor:pointer">Cancel</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SHOPPING LIST ══════════════════════════════════════════════════ -->
+  <section id="shopping-tab" class="tab-content" style="display:none">
+    <div class="tab-header">
+      <h2>Shopping List</h2>
+      <div>
+        <span id="hh-info" style="font-size:0.8rem;color:#888;margin-right:8px"></span>
+        <button class="btn-secondary" onclick="clearChecked()">Clear checked</button>
+        <button class="btn-secondary" onclick="regenerateShoppingList()">Regenerate</button>
+      </div>
+    </div>
+    <div id="shopping-list" class="shopping-list"></div>
+    <div class="copy-section">
+      <button onclick="copyShoppingList()">📋 Copy to clipboard</button>
+    </div>
+  </section>
+
+</main>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

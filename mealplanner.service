@@ -1,0 +1,14 @@
+[Unit]
+Description=Meal Planner Flask App
+After=network.target
+
+[Service]
+Type=simple
+User=bctec
+WorkingDirectory=/home/bctec/mealplanner
+ExecStart=/home/bctec/mealplanner/run.sh
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
