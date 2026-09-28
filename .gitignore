@@ -1,40 +1,10 @@
-# Byte-compiled / optimized
-__pycache__/
-*.py[cod]
-*.pyc
-
-# Virtual environments
-.venv/
-venv/
-.env
-
-# Node modules
 node_modules/
-
-# Build outputs (rebuilt via build_web.py + rebuild.sh)
+.env
+.env.*
+!.env.example
 dist/
-android/app/src/main/assets/public/
-
-# Capacitor / mobile build
-android/
-ios/
-
-# IDE
-.idea/
-.vscode/
-*.swp
-
-# Logs
-logs/
-
-# Python packaging
-*.egg-info/
-dist/
-
-# System files
+build/
 .DS_Store
-Thumbs.db
-
-# Rebuild scripts (run via rebuild.sh)
-build_web.py
-rebuild.sh
+.vscode/
+.idea/
+*.log
