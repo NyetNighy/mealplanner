@@ -4,9 +4,9 @@ After=network.target
 
 [Service]
 Type=simple
-User=bctec
-WorkingDirectory=/home/bctec/mealplanner
-ExecStart=/home/bctec/mealplanner/run.sh
+User=<user>
+WorkingDirectory=/home/<user>/mealplanner
+ExecStart=/home/<user>/mealplanner/run.sh
 Restart=on-failure
 RestartSec=10
 
