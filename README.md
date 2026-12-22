@@ -7,7 +7,7 @@ Family meal planner with weekly schedule, recipe cards, shopping list, and Ori A
 ## Quick Start
 
 ```bash
-cd /home/bctec/mealplanner
+cd /home/<user>/mealplanner
 
 # Create and activate virtual environment
 python3 -m venv .venv
